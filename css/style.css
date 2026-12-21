@@ -155,3 +155,9 @@ th { background: #eef3f9; font-weight: 600; }
   .content { padding: 1.25rem; }
   .topics { columns: 1; }
 }
+
+.topics a { color: var(--accent); }
+.chapter-detail { margin-top: 0.75rem; border-top: 1px solid var(--border); padding-top: 0.6rem; }
+.chapter-detail summary { cursor: pointer; font-weight: 600; color: #0f2740; }
+.detail-body { margin-top: 0.5rem; font-size: 0.95rem; }
+.detail-body p { margin: 0.4rem 0; }

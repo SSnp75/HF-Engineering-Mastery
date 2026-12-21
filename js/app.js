@@ -1,4 +1,4 @@
-// Renders the HF Engineering roadmap from ROADMAP (roadmap-data.js).
+// Renders the HF Engineering roadmap from ROADMAP (roadmap-data.js) and CHAPTER_DETAILS (chapter-details.js).
 // Routes use the URL hash: #/ , #/level/1 ... #/level/6, #/extended, #/supporting, #/resources.
 (function () {
   "use strict";
@@ -6,7 +6,10 @@
   const view = document.getElementById("view");
   const nav = document.getElementById("nav");
 
-  // Create an element. Text is always set with textContent (via text nodes), never innerHTML.
+  // Wikipedia search is the reference target for each topic. Every topic gets a link.
+  const TOPIC_SEARCH = "https://en.wikipedia.org/w/index.php?search=";
+
+  // Create an element. Text is always set with text nodes, never innerHTML.
   function h(tag, attrs, children) {
     const el = document.createElement(tag);
     if (attrs) {
@@ -22,9 +25,19 @@
     return el;
   }
 
+  function topicLink(text, context) {
+    const query = encodeURIComponent(text + (context ? " " + context : " radio engineering"));
+    return h("a", {
+      href: TOPIC_SEARCH + query,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      title: "Search for " + text
+    }, [text]);
+  }
+
   function list(items) {
     return h("ul", { class: "topics" }, items.map(function (item) {
-      return h("li", null, [item]);
+      return h("li", null, [topicLink(item)]);
     }));
   }
 
@@ -45,11 +58,27 @@
     ]);
   }
 
+  // Detailed notes block for a chapter: overview, formulas, pitfall, verification.
+  function detailBlock(no) {
+    const d = typeof CHAPTER_DETAILS !== "undefined" ? CHAPTER_DETAILS[no] : null;
+    if (!d) return null;
+    const rows = [h("p", null, [d.overview])];
+    if (d.formulas) rows.push(h("p", null, [h("strong", null, ["Key relations: "]), d.formulas]));
+    if (d.pitfall) rows.push(h("p", null, [h("strong", null, ["Common pitfall: "]), d.pitfall]));
+    if (d.verify) rows.push(h("p", null, [h("strong", null, ["How to verify: "]), d.verify]));
+    return h("details", { class: "chapter-detail" }, [
+      h("summary", null, ["Detailed notes"]),
+      h("div", { class: "detail-body" }, rows)
+    ]);
+  }
+
   function sectionCard(section) {
     const nodes = [
       h("h3", null, [section.no + ". " + section.title]),
       list(section.items)
     ];
+    const detail = detailBlock(section.no);
+    if (detail) nodes.push(detail);
     if (section.note) nodes.push(h("p", { class: "note" }, [section.note]));
     return h("section", { class: "card", id: "section-" + section.no }, nodes);
   }
@@ -82,7 +111,7 @@
       table(["Level", "Sections", "Outcome"], rows),
       h("h2", null, ["Beyond the core levels"]),
       h("ul", null, [
-        h("li", null, [h("a", { href: "#/extended" }, ["Extended chapters 55-80"]), ": ionospheric sounding, standards, direction finding, electrically small antennas, magnetic components, high-power engineering, EMC, security, and research methods."]),
+        h("li", null, [h("a", { href: "#/extended" }, ["Extended chapters 55-80"]), ": ionospheric sounding, standards, direction finding, electrically small antennas, magnetic components, high-power engineering, EMC, security, production, and research methods."]),
         h("li", null, [h("a", { href: "#/supporting" }, ["Supporting topics"]), ": 20 cross-cutting specializations with recommended levels."]),
         h("li", null, [h("a", { href: "#/resources" }, ["Projects, disciplines, references, and targets"]), "."])
       ]),
@@ -131,6 +160,8 @@
         h("p", { class: "meta" }, ["Mastery level: " + c.levels + " · Priority: " + c.priority]),
         list(c.items)
       ];
+      const detail = detailBlock(c.no);
+      if (detail) nodes.push(detail);
       if (c.note) nodes.push(h("p", { class: "note" }, [c.note]));
       return h("section", { class: "card", id: "ch-" + c.no }, nodes);
     }));
@@ -142,7 +173,7 @@
       h("h1", null, ["Important supporting topics"]),
       h("p", { class: "lead" }, [ROADMAP.supportingNote]),
       table(["No.", "Topic", "Recommended level"], ROADMAP.supporting.map(function (s, i) {
-        return [String(i + 1), s.title, s.levels];
+        return [String(i + 1), topicLink(s.title), s.levels];
       }))
     ];
   }
@@ -153,7 +184,7 @@
       h("h1", null, ["Projects, disciplines, references, and targets"]),
       h("h2", null, ["Practical mastery projects"]),
       table(["Level", "Project", "Skills demonstrated"], ROADMAP.projects.map(function (p) {
-        return [String(p.level), p.project, p.skills];
+        return [String(p.level), topicLink(p.project), p.skills];
       })),
       h("p", { class: "note" }, [ROADMAP.projectNote]),
       h("h2", null, ["Most important engineering disciplines"]),
