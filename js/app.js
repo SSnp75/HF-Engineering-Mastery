@@ -66,6 +66,16 @@
     if (d.formulas) rows.push(h("p", null, [h("strong", null, ["Key relations: "]), d.formulas]));
     if (d.pitfall) rows.push(h("p", null, [h("strong", null, ["Common pitfall: "]), d.pitfall]));
     if (d.verify) rows.push(h("p", null, [h("strong", null, ["How to verify: "]), d.verify]));
+    const res = typeof CHAPTER_RESOURCES !== "undefined" ? CHAPTER_RESOURCES[no] : null;
+    if (res && res.length) {
+      rows.push(h("p", null, [h("strong", null, ["External resources:"])]));
+      rows.push(h("ul", null, res.map(function (r) {
+        return h("li", null, [
+          h("a", { href: r.url, target: "_blank", rel: "noopener noreferrer" }, [r.title]),
+          " — " + r.note
+        ]);
+      })));
+    }
     return h("details", { class: "chapter-detail" }, [
       h("summary", null, ["Detailed notes"]),
       h("div", { class: "detail-body" }, rows)
